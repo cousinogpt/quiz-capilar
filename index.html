@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Descubra o Estado dos seus Cabelos | Instituto Nívea</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #66bb6a 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🌿';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            margin: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1b5e20, #66bb6a);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #2e7d32;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #1b5e20;
+            margin-bottom: 30px;
+            line-height: 1.3;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f1f8e9;
+            border: 2px solid transparent;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #66bb6a;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 187, 106, 0.2);
+        }
+
+        .option-icon {
+            font-size: 24px;
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Resultado */
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.8s;
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #1b5e20;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .result-description {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            text-align: left;
+            background: #f1f8e9;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .diagnostic-box {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border: 2px dashed #ff9800;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .diagnostic-title {
+            color: #e65100;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .kit-image-container {
+            position: relative;
+            margin: 25px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .kit-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .kit-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #d32f2f;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .instagram-btn {
+            background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .urgency {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .product-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .highlight-item {
+            background: white;
+            padding: 12px 8px;
+            border-radius: 10px;
+            border: 2px solid #c8e6c9;
+            font-size: 12px;
+        }
+
+        .highlight-icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .highlight-text {
+            font-weight: 600;
+            color: #2e7d32;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 24px; }
+            .question { font-size: 20px; }
+            .content { padding: 30px 20px; }
+            .product-highlights { grid-template-columns: 1fr; }
+            .result-title { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header">
+            <h1>Diagnóstico Capilar</h1>
+            <p>Descubra em 1 minuto qual tratamento seus cabelos precisam</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="content">
+            <!-- Pergunta 1 -->
+            <div class="question-container active" data-question="1">
+                <div class="question-number">Pergunta 1 de 4</div>
+                <h2 class="question">Qual é o seu maior problema capilar atualmente?</h2>
+                <div class="options">
+                    <div class="option" onclick="nextQuestion(1, 'queda')">
+                        <span class="option-icon">🍂</span>
+                        <span class="option-text">Queda excessiva de cabelo (mais de 100 fios por dia)</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(1, 'oleosidade')">
+                        <span class="option-icon">💧</span>
+                        <span class="option-text">Oleosidade excessiva ou caspa/seborreia</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(1, 'quimica')">
+                        <span class="option-icon">⚗️</span>
+                        <span class="option-text">Cabelo danificado por química (progressiva, tintura, alisamento)</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(1, 'crescimento')">
+                        <span class="option-icon">📏</span>
+                        <span class="option-text">Dificuldade para o cabelo crescer/engrossar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 2 -->
+            <div class="question-container" data-question="2">
+                <div class="question-number">Pergunta 2 de 4</div>
+                <h2 class="question">Como está a saúde do seu couro cabeludo?</h2>
+                <div class="options">
+                    <div class="option" onclick="nextQuestion(2, 'sensivel')">
+                        <span class="option-icon">🔴</span>
+                        <span class="option-text">Sensível, irritado ou com coceira frequente</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(2, 'obstruido')">
+                        <span class="option-icon">🚫</span>
+                        <span class="option-text">Com pontos brancos ou folículos obstruídos</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(2, 'normal')">
+                        <span class="option-icon">✨</span>
+                        <span class="option-text">Normal, mas quero prevenir problemas</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(2, 'ressecado')">
+                        <span class="option-icon">🏜️</span>
+                        <span class="option-text">Ressecado ou com descamação</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 3 -->
+            <div class="question-container" data-question="3">
+                <div class="question-number">Pergunta 3 de 4</div>
+                <h2 class="question">Quanto tempo você tem para cuidar dos cabelos?</h2>
+                <div class="options">
+                    <div class="option" onclick="nextQuestion(3, 'minimo')">
+                        <span class="option-icon">⏱️</span>
+                        <span class="option-text">Mínimo - preciso de algo rápido e prático</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(3, 'moderado')">
+                        <span class="option-icon">🕐</span>
+                        <span class="option-text">Moderado - posso dedicar 10-15 minutos</span>
+                    </div>
+                    <div class="option" onclick="nextQuestion(3, 'spa')">
+                        <span class="option-icon">🧖‍♀️</span>
+                        <span class="option-text">Adoro ritual de autocuidado (spa day)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 4 -->
+            <div class="question-container" data-question="4">
+                <div class="question-number">Última pergunta</div>
+                <h2 class="question">Você prefere tratamentos...</h2>
+                <div class="options">
+                    <div class="option" onclick="showResult('natural')">
+                        <span class="option-icon">🌱</span>
+                        <span class="option-text">100% naturais, sem parabenos ou sulfatos agressivos</span>
+                    </div>
+                    <div class="option" onclick="showResult('resultado')">
+                        <span class="option-icon">🎯</span>
+                        <span class="option-text">Que tragam resultados visíveis em pouco tempo</span>
+                    </div>
+                    <div class="option" onclick="showResult('completo')">
+                        <span class="option-icon">🎁</span>
+                        <span class="option-text">Completos (shampoo + tônico + óleo) para tratamento integral</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resultado -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-icon" id="resultIcon">🎯</div>
+                <h2 class="result-title" id="resultTitle"></h2>
+
+                <div class="diagnostic-box">
+                    <div class="diagnostic-title">
+                        <span>⚠️</span>
+                        <span>Diagnóstico do Especialista</span>
+                    </div>
+                    <p id="diagnosticText"></p>
+                </div>
+
+                <!-- IMAGEM REAL DOS PRODUTOS -->
+                <div class="kit-image-container">
+                    <img src="kit_detox_plus_produtos.jpg" alt="Kit Detox Plus - Instituto Nívea" class="kit-image" id="kitImage">
+                    <div class="kit-badge">🎁 KIT COMPLETO</div>
+                </div>
+
+                <div class="product-highlights">
+                    <div class="highlight-item">
+                        <span class="highlight-icon">🧴</span>
+                        <span class="highlight-text">Shampoo 300ml</span>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-icon">💧</span>
+                        <span class="highlight-text">Tônico 100ml</span>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-icon">🌿</span>
+                        <span class="highlight-text">Óleo 100ml</span>
+                    </div>
+                </div>
+
+                <div class="result-description" id="resultDescription"></div>
+
+                <button class="cta-button" onclick="window.open('https://wa.me/5573999737605?text=Olá! Fiz o quiz e quero garantir meu Kit Detox Plus com desconto!', '_blank')">
+                    💬 Quero Comprar pelo WhatsApp
+                </button>
+
+                <button class="cta-button instagram-btn" onclick="window.open('https://instagram.com/niveahairtcosmeticos', '_blank')">
+                    📸 Ver Mais no Instagram @niveahairtcosmeticos
+                </button>
+
+                <button class="cta-button" style="background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);" onclick="window.open('https://wa.me/5573999737605?text=Olá! Tenho dúvidas sobre o Kit Detox Plus antes de comprar', '_blank')">
+                    ❓ Tirar Dúvidas com Especialista
+                </button>
+
+                <div class="urgency">
+                    <span>🔥</span>
+                    <span>Oferta exclusiva do quiz: Frete grátis para Salvador + Brinde especial</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let answers = {};
+        let currentQuestion = 1;
+
+        function updateProgress() {
+            const progress = (currentQuestion / 4) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function nextQuestion(questionNum, answer) {
+            answers['q' + questionNum] = answer;
+
+            document.querySelector(`[data-question="${questionNum}"]`).classList.remove('active');
+            document.querySelector(`[data-question="${questionNum + 1}"]`).classList.add('active');
+
+            currentQuestion++;
+            updateProgress();
+        }
+
+        function showResult(preference) {
+            answers.preference = preference;
+
+            document.querySelector(`[data-question="4"]`).classList.remove('active');
+            document.getElementById('resultContainer').classList.add('active');
+            updateProgress();
+            document.getElementById('progressBar').style.width = '100%';
+
+            generateResult();
+        }
+
+        function generateResult() {
+            const q1 = answers.q1;
+            const q2 = answers.q2;
+
+            let title = '';
+            let diagnostic = '';
+            let description = '';
+            let icon = '';
+
+            // Lógica de personalização baseada nas respostas
+            if (q1 === 'queda' || q1 === 'crescimento') {
+                title = 'Kit Detox Plus é a Solução para Você!';
+                icon = '🌱';
+                diagnostic = `Identificamos que você sofre com ${q1 === 'queda' ? 'queda capilar acentuada' : 'falta de crescimento'}. Seus folículos capilares precisam de desintoxicação urgente para receber nutrientes adequados.`;
+                description = `
+                <strong>✅ Seu tratamento ideal:</strong><br><br>
+                O <strong>Kit Detox Plus</strong> age diretamente na raiz do problema com sua fórmula exclusiva à base de Cavalinha, Erva Doce e Cravo:<br><br>
+                • <strong>Shampoo:</strong> Limpa e desintoxica as cutículas capilares<br>
+                • <strong>Tônico:</strong> Ativa o crescimento e fortalece a raiz<br>
+                • <strong>Óleo:</strong> Dilata os poros e melhora a circulação<br><br>
+                <strong style="color: #2e7d32;">Resultado em 15 dias:</strong> Interrupção da queda e crescimento acelerado.
+                `;
+            } else if (q1 === 'oleosidade') {
+                title = 'Controle Total da Oleosidade';
+                icon = '💧';
+                diagnostic = 'Detectamos sinais de seborreia ou oleosidade excessiva. Seu couro cabeludo precisa de equilíbrio natural urgente para evitar queda precoce.';
+                description = `
+                <strong>🎯 Tratamento Recomendado:</strong><br><br>
+                O <strong>Kit Detox Plus</strong> possui ação anti-inflamatória e reguladora de sebo:<br><br>
+                • Limpa profundamente sem ressecar<br>
+                • Equilibra a produção de oleosidade<br>
+                • Elimina caspa e coceira desde a primeira aplicação<br><br>
+                <strong style="color: #d32f2f;">Importante:</strong> A seborreia não tratada leva à alopécia. Previna-se agora!
+                `;
+            } else if (q1 === 'quimica') {
+                title = 'Recuperação Pós-Química Garantida';
+                icon = '✨';
+                diagnostic = 'Cabelos fragilizados por processos químicos precisam de reconstrução profunda com aminoácidos e vitaminas específicas.';
+                description = `
+                <strong>🛡️ Protocolo de Recuperação:</strong><br><br>
+                O <strong>Kit Detox Plus</strong> é especialista em recuperar fios comprometidos:<br><br>
+                • Rico em aminoácidos para reconstrução imediata<br>
+                • Revitaliza o bulbo capilar danificado<br>
+                • Protege contra novas agressões químicas<br><br>
+                <strong>Resultado:</strong> Fios mais fortes, brilhantes e couro cabeludo saudável.
+                `;
+            } else {
+                title = 'Kit Detox Plus: Prevenção Premium';
+                icon = '🎁';
+                diagnostic = 'Você busca manter a saúde capilar em dia. O Detox Plus é perfeito para prevenção e manutenção do crescimento saudável.';
+                description = `
+                <strong>🌟 Manutenção de Resultados:</strong><br><br>
+                Mantenha seus cabelos impecáveis com o único kit 100% natural com comprovação científica:<br><br>
+                • Previne queda e quebra<br>
+                • Acelera o crescimento natural<br>
+                • Mantém o couro cabeludo saudável e equilibrado
+                `;
+            }
+
+            // Personalização adicional baseada na pergunta 2
+            if (q2 === 'sensivel') {
+                description += '<br><br><strong style="color: #2e7d32;">✓ Perfeito para você:</strong> Fórmula hipoalergênica e suave, ideal para couro cabeludo sensível.';
+            } else if (q2 === 'obstruido') {
+                description += '<br><br><strong style="color: #2e7d32;">✓ Resolve seu caso:</strong> O ólio dilatador de poros desobstrui os folículos em 3 aplicações!';
+            } else if (q2 === 'ressecado') {
+                description += '<br><br><strong style="color: #2e7d32;">✓ Hidratação profunda:</strong> A combinação de óleos naturais restaura a hidratação do couro cabeludo.';
+            }
+
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('diagnosticText').textContent = diagnostic;
+            document.getElementById('resultDescription').innerHTML = description;
+        }
+
+        // Verificar se a imagem carregou, senão mostrar mensagem
+        window.onload = function() {
+            const img = document.getElementById('kitImage');
+            img.onerror = function() {
+                this.style.display = 'none';
+                document.querySelector('.kit-image-container').innerHTML = '<div style="padding: 40px; background: #f5f5f5; border-radius: 15px; text-align: center;"><span style="font-size: 40px;">🎁</span><br><strong>Kit Detox Plus</strong><br>Shampoo + Tônico + Óleo</div>';
+            };
+        };
+    </script>
+</body>
+</html>
